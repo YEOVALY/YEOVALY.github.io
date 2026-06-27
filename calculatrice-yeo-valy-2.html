@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YV Calc — Yeo Valy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg:        #0a0e1a;
+    --surface:   #111827;
+    --panel:     #1a2235;
+    --border:    #1e2d45;
+    --accent:    #3b82f6;
+    --accent2:   #06b6d4;
+    --gold:      #f59e0b;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --danger:    #ef4444;
+    --green:     #10b981;
+    --grid:      rgba(59,130,246,0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Header */
+  header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    letter-spacing: -1px;
+  }
+
+  .brand-text {
+    display: flex; flex-direction: column;
+  }
+
+  .brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .tab {
+    padding: 7px 20px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Main layout */
+  main {
+    width: 100%;
+    max-width: 1100px;
+    padding: 24px 20px;
+    display: flex;
+    gap: 20px;
+  }
+
+  /* === CALCULATRICE === */
+  .calc-section {
+    width: 360px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .display-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+  }
+
+  .display-history {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 18px;
+    text-align: right;
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .display-main {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--text);
+    min-height: 44px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: -1px;
+    transition: color 0.2s;
+  }
+
+  .display-main.error { color: var(--danger); font-size: 18px; }
+
+  .mode-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 20px;
+    font-size: 10px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .keypad {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+
+  .key {
+    height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.1s;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .key:active { transform: scale(0.93); }
+
+  .key.fn {
+    background: rgba(6,182,212,0.1);
+    border-color: rgba(6,182,212,0.25);
+    color: var(--accent2);
+    font-size: 11px;
+  }
+
+  .key.op {
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.3);
+    color: var(--accent);
+    font-size: 15px;
+  }
+
+  .key.num {
+    background: var(--panel);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .key.eq {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: transparent;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .key.clear {
+    background: rgba(239,68,68,0.15);
+    border-color: rgba(239,68,68,0.3);
+    color: var(--danger);
+    font-weight: 700;
+  }
+
+  .key.gold {
+    background: rgba(245,158,11,0.12);
+    border-color: rgba(245,158,11,0.25);
+    color: var(--gold);
+  }
+
+  .key.span2 { grid-column: span 2; }
+
+  /* === TRACEUR === */
+  .graph-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .graph-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .func-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .func-color {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .func-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 30px;
+  }
+
+  .func-input {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .func-input:focus {
+    border-color: var(--accent);
+  }
+
+  .range-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .range-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .range-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .range-input {
+    width: 70px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    text-align: center;
+  }
+
+  .btn-plot {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-plot:hover { opacity: 0.88; }
+
+  .canvas-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    flex: 1;
+  }
+
+  #plotCanvas {
+    width: 100%;
+    height: 380px;
+    display: block;
+    border-radius: 8px;
+    cursor: crosshair;
+  }
+
+  .canvas-tip {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+    text-align: center;
+  }
+
+  #coordDisplay {
+    position: absolute;
+    top: 22px; right: 22px;
+    background: rgba(10,14,26,0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  /* Sections visibility */
+  .page { display: none; }
+  .page.active { display: flex; }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    main { flex-direction: column; }
+    .calc-section { width: 100%; }
+    .tab { padding: 7px 12px; font-size: 12px; }
+  }
+
+  /* Watermark signature */
+  .signature {
+    text-align: center;
+    padding: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .signature span {
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">YV</div>
+    <div class="brand-text">
+      <div class="brand-name">YEO VALY CALC</div>
+      <div class="brand-sub">Calculatrice Scientifique</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('calc')">Calculatrice</button>
+    <button class="tab" onclick="showPage('graph')">Traceur</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== PAGE CALCULATRICE ===== -->
+  <div class="page active" id="page-calc" style="width:100%;justify-content:center;">
+    <div class="calc-section">
+      <div class="display-card">
+        <div class="display-history" id="history"></div>
+        <div class="display-main" id="display">0</div>
+        <div>
+          <span class="mode-badge" id="modeBadge">DEG</span>
+        </div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <!-- Row 1: fn -->
+        <button class="key fn" onclick="kFn('sin(')">sin</button>
+        <button class="key fn" onclick="kFn('cos(')">cos</button>
+        <button class="key fn" onclick="kFn('tan(')">tan</button>
+        <button class="key fn" onclick="kFn('log(')">log</button>
+        <button class="key fn" onclick="kFn('ln(')">ln</button>
+
+        <!-- Row 2 -->
+        <button class="key fn" onclick="kFn('asin(')">sin⁻¹</button>
+        <button class="key fn" onclick="kFn('acos(')">cos⁻¹</button>
+        <button class="key fn" onclick="kFn('atan(')">tan⁻¹</button>
+        <button class="key fn" onclick="kFn('sqrt(')">√</button>
+        <button class="key fn" onclick="kFn('^')">xʸ</button>
+
+        <!-- Row 3 -->
+        <button class="key gold" onclick="kFn('π')">π</button>
+        <button class="key gold" onclick="kFn('e')">e</button>
+        <button class="key gold" onclick="kFn('abs(')">|x|</button>
+        <button class="key gold" onclick="toggleMode()">DEG/RAD</button>
+        <button class="key gold" onclick="kFn('(')">(</button>
+
+        <!-- Row 4 -->
+        <button class="key clear" onclick="clearAll()">AC</button>
+        <button class="key clear" onclick="delLast()">⌫</button>
+        <button class="key op" onclick="kOp('%')">%</button>
+        <button class="key op" onclick="kOp('/')">÷</button>
+        <button class="key gold" onclick="kFn(')')">)</button>
+
+        <!-- Row 5 -->
+        <button class="key num" onclick="kNum('7')">7</button>
+        <button class="key num" onclick="kNum('8')">8</button>
+        <button class="key num" onclick="kNum('9')">9</button>
+        <button class="key op" onclick="kOp('*')">×</button>
+        <button class="key fn" onclick="kFn('!')">n!</button>
+
+        <!-- Row 6 -->
+        <button class="key num" onclick="kNum('4')">4</button>
+        <button class="key num" onclick="kNum('5')">5</button>
+        <button class="key num" onclick="kNum('6')">6</button>
+        <button class="key op" onclick="kOp('-')">−</button>
+        <button class="key fn" onclick="kFn('1/')">1/x</button>
+
+        <!-- Row 7 -->
+        <button class="key num" onclick="kNum('1')">1</button>
+        <button class="key num" onclick="kNum('2')">2</button>
+        <button class="key num" onclick="kNum('3')">3</button>
+        <button class="key op" onclick="kOp('+')">+</button>
+        <button class="key fn" onclick="kFn('x²')">x²</button>
+
+        <!-- Row 8 -->
+        <button class="key num span2" onclick="kNum('0')">0</button>
+        <button class="key num" onclick="kNum('.')">.</button>
+        <button class="key eq span2" onclick="calculate()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE TRACEUR ===== -->
+  <div class="page" id="page-graph" style="width:100%;flex-direction:column;">
+    <div class="graph-section" style="width:100%;">
+      <div class="graph-controls">
+        <div class="func-row">
+          <div class="func-color" style="background:#3b82f6;"></div>
+          <div class="func-label">f(x) =</div>
+          <input class="func-input" id="f1" value="sin(x)" placeholder="ex: sin(x), x^2, ...">
+        </div>
+        <div class="func-row">
+          <div class="func-color" style="background:#10b981;"></div>
+          <div class="func-label">g(x) =</div>
+          <input class="func-input" id="f2" value="" placeholder="Optionnel...">
+        </div>
+        <div class="func-row">
+          <div class="func-color" style="background:#f59e0b;"></div>
+          <div class="func-label">h(x) =</div>
+          <input class="func-input" id="f3" value="" placeholder="Optionnel...">
+        </div>
+        <div class="range-row">
+          <div class="range-group">
+            <span class="range-label">x min</span>
+            <input class="range-input" id="xmin" value="-10">
+          </div>
+          <div class="range-group">
+            <span class="range-label">x max</span>
+            <input class="range-input" id="xmax" value="10">
+          </div>
+          <div class="range-group">
+            <span class="range-label">y min</span>
+            <input class="range-input" id="ymin" value="-5">
+          </div>
+          <div class="range-group">
+            <span class="range-label">y max</span>
+            <input class="range-input" id="ymax" value="5">
+          </div>
+          <button class="btn-plot" onclick="plotAll()">▶ Tracer</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="plotCanvas"></canvas>
+        <div id="coordDisplay">x=0.00  y=0.00</div>
+        <div class="canvas-tip">Survolez le graphe pour lire les coordonnées</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="signature">Conçu par <span>YEO VALY</span> · Calculatrice Scientifique v1.0</div>
+
+<script>
+// ============================================================
+// CALCULATRICE
+// ============================================================
+let expr = '';
+let isDeg = true;
+
+const display = document.getElementById('display');
+const histEl  = document.getElementById('history');
+const badge   = document.getElementById('modeBadge');
+
+function updateDisplay(v) {
+  display.textContent = v || '0';
+  display.classList.remove('error');
+}
+
+function kNum(n) {
+  if (expr === 'Error') expr = '';
+  expr += n;
+  updateDisplay(expr);
+}
+
+function kOp(op) {
+  if (expr === 'Error') expr = '';
+  const last = expr.slice(-1);
+  if (['+','-','*','/','%','^'].includes(last)) expr = expr.slice(0,-1);
+  expr += op;
+  updateDisplay(expr);
+}
+
+function kFn(fn) {
+  if (expr === 'Error') expr = '';
+
+  if (fn === 'π')   { expr += 'Math.PI'; }
+  else if (fn === 'e') { expr += 'Math.E'; }
+  else if (fn === '!') {
+    // factorial: wrap current last number
+    let m = expr.match(/([\d.]+)$/);
+    if (m) {
+      let n = parseFloat(m[1]);
+      let r = factorial(n);
+      expr = expr.slice(0, -m[0].length) + r;
+    }
+  }
+  else if (fn === '1/') { expr = '1/(' + expr + ')'; }
+  else if (fn === 'x²') { expr = '(' + expr + ')^2'; }
+  else { expr += fn; }
+
+  updateDisplay(expr);
+}
+
+function toggleMode() {
+  isDeg = !isDeg;
+  badge.textContent = isDeg ? 'DEG' : 'RAD';
+}
+
+function clearAll() {
+  expr = '';
+  histEl.textContent = '';
+  updateDisplay('0');
+}
+
+function delLast() {
+  if (expr === 'Error') { expr = ''; updateDisplay('0'); return; }
+  expr = expr.slice(0, -1);
+  updateDisplay(expr || '0');
+}
+
+function factorial(n) {
+  n = Math.round(n);
+  if (n < 0) return NaN;
+  if (n > 20) return Infinity;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+function prepareExpr(e) {
+  let s = e;
+  // Replace ^ with **
+  s = s.replace(/\^/g, '**');
+
+  // trig functions: convert DEG to RAD if needed
+  if (isDeg) {
+    s = s.replace(/\bsin\(/g, 'Math.sin(Math.PI/180*');
+    s = s.replace(/\bcos\(/g, 'Math.cos(Math.PI/180*');
+    s = s.replace(/\btan\(/g, 'Math.tan(Math.PI/180*');
+    s = s.replace(/\basin\(/g, 'Math.asin(');
+    s = s.replace(/\bacos\(/g, 'Math.acos(');
+    s = s.replace(/\batan\(/g, 'Math.atan(');
+  } else {
+    s = s.replace(/\bsin\(/g, 'Math.sin(');
+    s = s.replace(/\bcos\(/g, 'Math.cos(');
+    s = s.replace(/\btan\(/g, 'Math.tan(');
+    s = s.replace(/\basin\(/g, 'Math.asin(');
+    s = s.replace(/\bacos\(/g, 'Math.acos(');
+    s = s.replace(/\batan\(/g, 'Math.atan(');
+  }
+
+  s = s.replace(/\bsqrt\(/g, 'Math.sqrt(');
+  s = s.replace(/\babs\(/g, 'Math.abs(');
+  s = s.replace(/\blog\(/g, 'Math.log10(');
+  s = s.replace(/\bln\(/g, 'Math.log(');
+  s = s.replace(/\bMath\.PI/g, 'Math.PI');
+  s = s.replace(/\bMath\.E/g, 'Math.E');
+  return s;
+}
+
+function calculate() {
+  if (!expr) return;
+  try {
+    let prepared = prepareExpr(expr);
+    // eslint-disable-next-line no-new-func
+    let result = Function('"use strict"; return (' + prepared + ')')();
+    if (!isFinite(result)) throw new Error('Infini');
+    let r = parseFloat(result.toFixed(10)).toString();
+    histEl.textContent = expr + ' =';
+    expr = r;
+    updateDisplay(r);
+  } catch(e) {
+    histEl.textContent = expr;
+    expr = 'Error';
+    display.textContent = 'Erreur';
+    display.classList.add('error');
+  }
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if (k >= '0' && k <= '9') kNum(k);
+  else if (k === '.') kNum('.');
+  else if (k === '+') kOp('+');
+  else if (k === '-') kOp('-');
+  else if (k === '*') kOp('*');
+  else if (k === '/') { e.preventDefault(); kOp('/'); }
+  else if (k === '^') kOp('^');
+  else if (k === '%') kOp('%');
+  else if (k === 'Enter' || k === '=') calculate();
+  else if (k === 'Backspace') delLast();
+  else if (k === 'Escape') clearAll();
+  else if (k === '(') kFn('(');
+  else if (k === ')') kFn(')');
+});
+
+// ============================================================
+// TRACEUR
+// ============================================================
+const canvas = document.getElementById('plotCanvas');
+const ctx = canvas.getContext('2d');
+const coordDisplay = document.getElementById('coordDisplay');
+
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b'];
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width - 32;
+  canvas.height = 380;
+}
+
+function evalFn(expr, x, useDeg) {
+  if (!expr.trim()) return null;
+  let s = expr;
+  s = s.replace(/\^/g, '**');
+  if (useDeg) {
+    s = s.replace(/\bsin\(/g, 'Math.sin(Math.PI/180*');
+    s = s.replace(/\bcos\(/g, 'Math.cos(Math.PI/180*');
+    s = s.replace(/\btan\(/g, 'Math.tan(Math.PI/180*');
+    s = s.replace(/\basin\(/g, 'Math.asin(');
+    s = s.replace(/\bacos\(/g, 'Math.acos(');
+    s = s.replace(/\batan\(/g, 'Math.atan(');
+  } else {
+    s = s.replace(/\bsin\(/g, 'Math.sin(');
+    s = s.replace(/\bcos\(/g, 'Math.cos(');
+    s = s.replace(/\btan\(/g, 'Math.tan(');
+    s = s.replace(/\basin\(/g, 'Math.asin(');
+    s = s.replace(/\bacos\(/g, 'Math.acos(');
+    s = s.replace(/\batan\(/g, 'Math.atan(');
+  }
+  s = s.replace(/\bsqrt\(/g, 'Math.sqrt(');
+  s = s.replace(/\babs\(/g, 'Math.abs(');
+  s = s.replace(/\blog\(/g, 'Math.log10(');
+  s = s.replace(/\bln\(/g, 'Math.log(');
+  s = s.replace(/\bpi\b/gi, 'Math.PI');
+  s = s.replace(/\be\b/g, 'Math.E');
+  try {
+    // eslint-disable-next-line no-new-func
+    return Function('"use strict"; let x=' + x + '; return (' + s + ')')();
+  } catch(e) { return null; }
+}
+
+function plotAll() {
+  resizeCanvas();
+  const W = canvas.width, H = canvas.height;
+  const xMin = parseFloat(document.getElementById('xmin').value) || -10;
+  const xMax = parseFloat(document.getElementById('xmax').value) || 10;
+  const yMin = parseFloat(document.getElementById('ymin').value) || -5;
+  const yMax = parseFloat(document.getElementById('ymax').value) || 5;
+
+  const toCanvasX = x => (x - xMin) / (xMax - xMin) * W;
+  const toCanvasY = y => H - (y - yMin) / (yMax - yMin) * H;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(59,130,246,0.08)';
+  ctx.lineWidth = 1;
+  const xStep = (xMax - xMin) / 10;
+  const yStep = (yMax - yMin) / 10;
+  for (let gx = Math.ceil(xMin/xStep)*xStep; gx <= xMax; gx += xStep) {
+    const cx = toCanvasX(gx);
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+  }
+  for (let gy = Math.ceil(yMin/yStep)*yStep; gy <= yMax; gy += yStep) {
+    const cy = toCanvasY(gy);
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(100,116,139,0.6)';
+  ctx.lineWidth = 1.5;
+  // X axis
+  if (yMin <= 0 && yMax >= 0) {
+    const ay = toCanvasY(0);
+    ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(W, ay); ctx.stroke();
+  }
+  // Y axis
+  if (xMin <= 0 && xMax >= 0) {
+    const ax = toCanvasX(0);
+    ctx.beginPath(); ctx.moveTo(ax, 0); ctx.lineTo(ax, H); ctx.stroke();
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#64748b';
+  ctx.font = '10px Space Mono, monospace';
+  ctx.textAlign = 'center';
+  for (let gx = Math.ceil(xMin/xStep)*xStep; gx <= xMax; gx += xStep) {
+    const cx = toCanvasX(gx);
+    const ay = toCanvasY(Math.max(yMin, Math.min(0, yMax)));
+    if (Math.abs(gx) > 0.001) ctx.fillText(gx.toFixed(1), cx, ay + 14);
+  }
+  ctx.textAlign = 'right';
+  for (let gy = Math.ceil(yMin/yStep)*yStep; gy <= yMax; gy += yStep) {
+    const cy = toCanvasY(gy);
+    const ax = toCanvasX(Math.max(xMin, Math.min(0, xMax)));
+    if (Math.abs(gy) > 0.001) ctx.fillText(gy.toFixed(1), ax - 4, cy + 3);
+  }
+
+  // Plot functions
+  const fns = [
+    document.getElementById('f1').value,
+    document.getElementById('f2').value,
+    document.getElementById('f3').value,
+  ];
+
+  fns.forEach((fn, idx) => {
+    if (!fn.trim()) return;
+    const color = COLORS[idx];
+    const steps = W * 2;
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 6;
+
+    let started = false;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (xMax - xMin) * i / steps;
+      const y = evalFn(fn, x, isDeg);
+      if (y === null || !isFinite(y) || y < yMin - (yMax-yMin) || y > yMax + (yMax-yMin)) {
+        started = false;
+        continue;
+      }
+      const cx = toCanvasX(x);
+      const cy = toCanvasY(y);
+      if (!started) { ctx.moveTo(cx, cy); started = true; }
+      else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  });
+
+  // Legend
+  fns.forEach((fn, idx) => {
+    if (!fn.trim()) return;
+    ctx.fillStyle = COLORS[idx];
+    ctx.font = '11px Space Mono, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText((['f','g','h'][idx]) + '(x) = ' + fn, 12, 20 + idx * 18);
+  });
+
+  // Watermark
+  ctx.fillStyle = 'rgba(59,130,246,0.18)';
+  ctx.font = 'bold 13px Space Grotesk, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('YEO VALY', W - 10, H - 10);
+
+  // Hover
+  canvas._meta = { xMin, xMax, yMin, yMax, toCanvasX, toCanvasY, W, H };
+}
+
+// Mouse hover coords
+canvas.addEventListener('mousemove', e => {
+  const m = canvas._meta;
+  if (!m) return;
+  const rect = canvas.getBoundingClientRect();
+  const px = e.clientX - rect.left;
+  const py = e.clientY - rect.top;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const cx = px * scaleX;
+  const cy = py * scaleY;
+  const x = m.xMin + cx / m.W * (m.xMax - m.xMin);
+  const y = m.yMax - cy / m.H * (m.yMax - m.yMin);
+  coordDisplay.textContent = `x=${x.toFixed(3)}  y=${y.toFixed(3)}`;
+  coordDisplay.style.opacity = '1';
+});
+canvas.addEventListener('mouseleave', () => { coordDisplay.style.opacity = '0'; });
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'graph') {
+    setTimeout(() => { resizeCanvas(); plotAll(); }, 50);
+  }
+}
+
+// Init
+resizeCanvas();
+window.addEventListener('resize', () => { if (canvas._meta) plotAll(); });
+</script>
+</body>
+</html>
